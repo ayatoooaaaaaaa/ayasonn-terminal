@@ -108,6 +108,58 @@
     html.js .reveal{opacity:1; transform:none; transition:none}
     button.chip{transition:none}
   }
+
+  /* === UI refresh v2 === */
+  body{background:
+    radial-gradient(1000px 520px at 15% -10%, rgba(47,158,87,.28) 0%, transparent 55%),
+    radial-gradient(900px 520px at 90% 0%, rgba(255,200,97,.12) 0%, transparent 55%),
+    radial-gradient(700px 600px at 50% 115%, rgba(126,232,250,.10) 0%, transparent 60%),
+    var(--bg); padding-top:26px}
+  .window{border-radius:18px; border-color:#2a4d34;
+    box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(93,240,138,.08),0 0 70px rgba(47,158,87,.20)}
+  .titlebar{padding:12px 16px; background:linear-gradient(180deg,#102015,#0a140c); gap:9px}
+  .titlebar .t{flex:1}
+  .statusbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+    padding:8px 16px;font-size:12px;color:var(--muted);
+    background:rgba(93,240,138,.05);border-bottom:1px solid var(--line)}
+  .statusbar .on{color:var(--green)} .statusbar .on::before{content:"● ";font-size:9px;vertical-align:2px}
+  .statusbar .right{margin-left:auto;color:var(--amber)}
+  .screen{padding-top:24px}
+  .ascii{background:linear-gradient(90deg,var(--green),var(--cyan) 60%,var(--amber));
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(0 0 14px rgba(93,240,138,.25))}
+  .tagline{font-size:1.25em!important;letter-spacing:.02em}
+  section{margin-top:34px;padding-top:4px}
+  section .cmd{display:flex;align-items:center;gap:10px}
+  section .cmd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .card{border-radius:14px;padding:16px 17px;background:linear-gradient(160deg,rgba(93,240,138,.07),rgba(93,240,138,.015));
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-4px);border-color:var(--green-dim);
+    box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 24px rgba(47,158,87,.18)}
+  .card h3{font-size:1.05em}
+  .stat{border-radius:14px;background:linear-gradient(160deg,rgba(255,200,97,.07),rgba(93,240,138,.03));
+    transition:transform .18s ease,border-color .18s ease}
+  .stat:hover{transform:translateY(-3px);border-color:var(--green-dim)}
+  .stat b{font-size:1.35em;background:linear-gradient(90deg,var(--green),var(--amber));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  button.chip{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  button.chip:hover{transform:translateY(-2px)}
+  #gacha-out{border-radius:14px;background:linear-gradient(160deg,rgba(255,200,97,.08),rgba(255,158,203,.04))}
+  @media (prefers-reduced-motion: reduce){.card,.stat,button.chip{transition:none}
+    .card:hover,.stat:hover,button.chip:hover{transform:none}}
+  /* === about / Discord invite === */
+  .about-box{border:1px solid var(--line);border-radius:14px;padding:16px 17px;
+    background:linear-gradient(160deg,rgba(126,232,250,.06),rgba(93,240,138,.02))}
+  .about-box p{margin:0 0 10px}
+  a.invite{display:inline-block;margin-top:4px;padding:10px 22px;border-radius:999px;
+    background:#5865F2;color:#fff;font-weight:700;border:1px solid #7983f5;
+    box-shadow:0 6px 20px rgba(88,101,242,.35);
+    transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  a.invite:hover,a.invite:focus-visible{background:#4752c4;color:#fff;
+    transform:translateY(-2px);box-shadow:0 10px 26px rgba(88,101,242,.45)}
+  .invite-url{margin-top:10px;font-size:.88em;word-break:break-all}
+  @media (prefers-reduced-motion: reduce){a.invite{transition:none}
+    a.invite:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -116,6 +168,10 @@
     <div class="titlebar" aria-hidden="true">
       <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
       <span class="t">ayasonn@devs: ~ — bash</span>
+    </div>
+    <div class="statusbar" aria-hidden="true">
+      <span class="on">online</span><span>ayasonn.devs.dev</span>
+      <span>Discord 認証済みドメイン</span><span class="right">bot制作 受注中</span>
     </div>
     <div class="screen">
 
@@ -135,9 +191,19 @@
         <p class="out"><span class="green">aya</span>（ayasonn）</p>
         <p class="out">Discord botやAIツール、Webアプリを作っとる。作ったものは実際に使える形にして、販売までしとる。</p>
         <div class="stats">
-          <div class="stat"><b>488+</b><span>Duolingo 連続日数</span></div>
+          <div class="stat"><b>ON&nbsp;SALE</b><span>Discord bot制作 販売中</span></div>
           <div class="stat"><b>5+</b><span>公開・販売中の作品</span></div>
           <div class="stat"><b>GHOST</b><span>米津玄師ツアー参戦</span></div>
+        </div>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-about">
+        <h2 class="cmd" id="h-about"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">cat about.txt</span></h2>
+        <div class="about-box">
+          <p>ayaじゃ。Discord botやAIツール、Webアプリを作っとる。作ったものは実際に使える形にして、販売までしとる。</p>
+          <p>Discordサーバーもやっとるけぇ、気軽に入ろう。話しかけてくれたら嬉しいで。</p>
+          <a class="invite" href="https://discord.gg/DwwDU3qmhF" target="_blank" rel="noopener noreferrer">Discordサーバーに入ろう →</a>
+          <p class="invite-url dim">招待リンク：<a href="https://discord.gg/DwwDU3qmhF" target="_blank" rel="noopener noreferrer">discord.gg/DwwDU3qmhF</a></p>
         </div>
       </section>
 
@@ -205,7 +271,7 @@
           <li>GitHub — <a href="https://github.com/ayatoooaaaaaaa" target="_blank" rel="noopener noreferrer">github.com/ayatoooaaaaaaa</a></li>
           <li>AIワークスペース（デモ） — <a href="https://ayasonnai.netlify.app" target="_blank" rel="noopener noreferrer">ayasonnai.netlify.app</a></li>
           <li>Discord bot制作 — ココナラで販売中（「ayasonn」で検索）</li>
-          <li>Discord — このドメインはプロフィールの認証済み接続じゃ</li>
+          <li>Discordサーバー — <a href="https://discord.gg/DwwDU3qmhF" target="_blank" rel="noopener noreferrer">discord.gg/DwwDU3qmhF</a>（入ろう）</li>
         </ul>
       </section>
 
