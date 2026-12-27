@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ayasonn@devs:~ — aya's terminal</title>
+<meta name="description" content="aya (ayasonn) のターミナル風プロフィール。Discord bot、AIワークスペース、プロキシサイト、レコード屋アプリを作っとる人。">
+<style>
+  :root{
+    --bg:#070b07; --panel:#0b120b; --panel2:#0e170e;
+    --green:#5df08a; --green-dim:#2f9e57; --amber:#ffc861;
+    --text:#d7f5de; --muted:#93b89c; --line:#1e3a26;
+    --cyan:#7ee8fa; --pink:#ff9ecb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 50% -10%, #12351c 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    line-height:1.65; padding:18px 12px 48px;
+  }
+  /* subtle scanlines */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05;
+    background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  .window{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(93,240,138,.05), 0 0 42px rgba(47,158,87,.14);
+  }
+  .titlebar{
+    display:flex; align-items:center; gap:8px; padding:10px 14px;
+    background:#0a140c; border-bottom:1px solid var(--line);
+    font-size:13px; color:var(--muted);
+  }
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .titlebar .t{margin-left:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .screen{padding:20px clamp(14px,4vw,34px) 26px; font-size:clamp(13.5px,2.6vw,15.5px)}
+  .ascii{
+    color:var(--green); font-weight:700; white-space:pre; overflow-x:auto;
+    font-size:clamp(9px,2.5vw,15px); line-height:1.25; margin:4px 0 6px;
+    text-shadow:0 0 12px rgba(93,240,138,.45);
+  }
+  .tagline{color:var(--amber); margin:0 0 4px}
+  .sub{color:var(--muted); margin:0 0 18px; font-size:.92em}
+  section{margin:26px 0 0}
+  .cmd{color:var(--text); margin:0 0 10px; word-break:break-all}
+  .prompt{color:var(--green); font-weight:700}
+  .path{color:var(--cyan)}
+  .typed{color:#fff}
+  .cursor{
+    display:inline-block; width:.62em; height:1.05em; vertical-align:-.16em;
+    background:var(--green); margin-left:2px; animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+  .out{margin:0 0 6px}
+  .dim{color:var(--muted)}
+  .amber{color:var(--amber)} .green{color:var(--green)} .cyan{color:var(--cyan)} .pink{color:var(--pink)}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:12px 0 4px}
+  .card{
+    border:1px solid var(--line); border-radius:10px; padding:14px 15px;
+    background:rgba(93,240,138,.035);
+  }
+  .card h3{margin:0 0 6px; font-size:1em; color:var(--amber)}
+  .card h3::before{content:"▸ "; color:var(--green)}
+  .card p{margin:0; color:var(--text); font-size:.94em}
+  .card .meta{margin-top:8px; color:var(--muted); font-size:.86em}
+  ul.plain{list-style:none; margin:8px 0; padding:0}
+  ul.plain li{margin:5px 0; padding-left:1.4em; text-indent:-1.4em}
+  ul.plain li::before{content:"- "; color:var(--green); font-weight:700}
+  .bar{color:var(--green); letter-spacing:1px}
+  a{color:var(--cyan); text-decoration:none; border-bottom:1px dotted rgba(126,232,250,.55)}
+  a:hover,a:focus-visible{color:#fff; border-bottom-style:solid}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .chips{display:flex; flex-wrap:wrap; gap:9px; margin:16px 0 4px}
+  button.chip{
+    font:inherit; font-size:.92em; cursor:pointer; color:var(--green);
+    background:#0d1a0f; border:1px solid var(--green-dim); border-radius:999px;
+    padding:8px 16px; transition:background .15s,color .15s,transform .1s;
+  }
+  button.chip:hover{background:var(--green); color:#04140a}
+  button.chip:active{transform:scale(.97)}
+  #gacha-out{
+    margin-top:14px; border:1px dashed var(--green-dim); border-radius:10px;
+    padding:14px 16px; min-height:3.2em; background:rgba(255,200,97,.04);
+  }
+  #gacha-out .song{color:var(--amber); font-size:1.25em; font-weight:700}
+  .rarity{font-weight:700}
+  .r-n{color:var(--muted)} .r-r{color:var(--cyan)} .r-sr{color:var(--pink)} .r-ssr{color:var(--amber)}
+  .stats{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 2px}
+  .stat{border:1px solid var(--line); border-radius:10px; padding:10px 16px; text-align:center; min-width:128px; flex:1}
+  .stat b{display:block; font-size:1.5em; color:var(--green); line-height:1.2}
+  .stat span{color:var(--muted); font-size:.85em}
+  footer{margin-top:30px; color:var(--muted); font-size:.88em; border-top:1px solid var(--line); padding-top:14px}
+  /* reveal animation (JS adds .in; no-JS / reduced-motion shows everything) */
+  .reveal{opacity:1}
+  html.js .reveal{opacity:0; transform:translateY(8px); transition:opacity .45s ease,transform .45s ease}
+  html.js .reveal.in{opacity:1; transform:none}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .cursor{animation:none}
+    html.js .reveal{opacity:1; transform:none; transition:none}
+    button.chip{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="window" role="main" aria-label="aya のターミナル風プロフィール">
+    <div class="titlebar" aria-hidden="true">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="t">ayasonn@devs: ~ — bash</span>
+    </div>
+    <div class="screen">
+
+      <p class="ascii" aria-hidden="true"> █████╗ ██╗   ██╗ █████╗ ███████╗ ██████╗ ███╗   ██╗███╗   ██╗
+██╔══██╗╚██╗ ██╔╝██╔══██╗██╔════╝██╔═══██╗████╗  ██║████╗  ██║
+███████║ ╚████╔╝ ███████║███████╗██║   ██║██╔██╗ ██║██╔██╗ ██║
+██╔══██║  ╚██╔╝  ██╔══██║╚════██║██║   ██║██║╚██╗██║██║╚██╗██║
+██║  ██║   ██║   ██║  ██║███████║╚██████╔╝██║ ╚████║██║ ╚████║
+╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═══╝</p>
+      <h1 class="tagline" style="font-size:1.05em">aya — 作るのが好きな人。</h1>
+      <p class="sub">Discord bot / AIツール / Webアプリ。思いついたら、まず作ってみるタイプじゃ。</p>
+      <p class="cmd"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed" data-type="boot --profile"></span><span class="cursor" aria-hidden="true"></span></p>
+      <p class="out dim">[ OK ] profile loaded. 下に全部出とるけぇ、打たんでええで。スクロールして見てな。</p>
+
+      <section class="reveal" aria-labelledby="h-whoami">
+        <h2 class="cmd" id="h-whoami"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">whoami</span></h2>
+        <p class="out"><span class="green">aya</span>（ayasonn）</p>
+        <p class="out">Discord botやAIツール、Webアプリを作っとる。作ったものは実際に使える形にして、販売までしとる。</p>
+        <div class="stats">
+          <div class="stat"><b>488+</b><span>Duolingo 連続日数</span></div>
+          <div class="stat"><b>5+</b><span>公開・販売中の作品</span></div>
+          <div class="stat"><b>GHOST</b><span>米津玄師ツアー参戦</span></div>
+        </div>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-projects">
+        <h2 class="cmd" id="h-projects"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">ls projects/</span></h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Discord 音楽bot</h3>
+            <p>スラッシュコマンドで操作できる音楽bot。YouTubeはもちろん、Spotify / Apple Musicのリンクから曲を読み取って再生できる。</p>
+            <p class="meta">discord.py / slash commands / queue・skip・pause対応</p>
+          </article>
+          <article class="card">
+            <h3>AIワークスペース</h3>
+            <p>無料のAIモデルを複数並べて、同じ質問への答えを見比べられるWebアプリ。モデルごとの得意・不得意が一目でわかる。</p>
+            <p class="meta">multi-model / side-by-side compare</p>
+          </article>
+          <article class="card">
+            <h3>プロキシサイト</h3>
+            <p>制限のあるブラウザでも使えるように作ったプロキシ。履歴・ブックマーク・検索エンジン切り替え付き。</p>
+            <p class="meta">web proxy / bookmarks / search</p>
+          </article>
+          <article class="card">
+            <h3>私専用レコード屋</h3>
+            <p>気分に合わせたセットを本物のSpotifyプレイリストとして作ってくれるアプリ。聴いた感想を評価として残せる。</p>
+            <p class="meta">Spotify API / mood playlists</p>
+          </article>
+          <article class="card">
+            <h3>Discord bot制作（販売中）</h3>
+            <p>ココナラでDiscord bot制作を販売中。要望に合わせてbotを作って納品しとる。</p>
+            <p class="meta">Coconala / 受注制作</p>
+          </article>
+          <article class="card">
+            <h3>このページ</h3>
+            <p>ターミナル風プロフィール。単一HTMLファイル、外部リソースなしで動いとる。</p>
+            <p class="meta">single-file HTML / no CDN</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-skills">
+        <h2 class="cmd" id="h-skills"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">cat skills.txt</span></h2>
+        <ul class="plain">
+          <li>Python <span class="bar" aria-hidden="true">████████░░</span> <span class="dim">Discord bot開発の主力</span></li>
+          <li>Discord API / discord.py <span class="bar" aria-hidden="true">████████░░</span> <span class="dim">スラッシュコマンド、音楽再生</span></li>
+          <li>JavaScript / Webアプリ <span class="bar" aria-hidden="true">███████░░░</span> <span class="dim">AIワークスペース、プロキシ等</span></li>
+          <li>AI API連携 <span class="bar" aria-hidden="true">███████░░░</span> <span class="dim">複数モデルの比較・組み込み</span></li>
+          <li>Spotify API <span class="bar" aria-hidden="true">██████░░░░</span> <span class="dim">プレイリスト生成</span></li>
+          <li>アイデアを形にする速さ <span class="bar" aria-hidden="true">█████████░</span> <span class="dim">思いついたら即プロトタイプ</span></li>
+        </ul>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-music">
+        <h2 class="cmd" id="h-music"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">cat music.txt</span></h2>
+        <ul class="plain">
+          <li><span class="amber">米津玄師</span> — GHOSTツアー参戦済み。新曲は配信直後に聴く派</li>
+          <li><span class="amber">藤井風</span> — ピアノもライブも</li>
+          <li><span class="amber">あいみょん</span> — プレイリスト常備</li>
+        </ul>
+        <p class="out dim">音楽は主にApple Music、Spotifyも併用。作業用BGMはだいたいこの3人じゃ。</p>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-links">
+        <h2 class="cmd" id="h-links"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">cat links.txt</span></h2>
+        <ul class="plain">
+          <li>GitHub — <a href="https://github.com/ayatoooaaaaaaa" target="_blank" rel="noopener noreferrer">github.com/ayatoooaaaaaaa</a></li>
+          <li>AIワークスペース（デモ） — <a href="https://ayasonnai.netlify.app" target="_blank" rel="noopener noreferrer">ayasonnai.netlify.app</a></li>
+          <li>Discord bot制作 — ココナラで販売中（「ayasonn」で検索）</li>
+          <li>Discord — このドメインはプロフィールの認証済み接続じゃ</li>
+        </ul>
+      </section>
+
+      <section class="reveal" aria-labelledby="h-gacha">
+        <h2 class="cmd" id="h-gacha"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">./gacha --yonezu</span></h2>
+        <p class="out dim">おまけ：今日の米津曲ガチャ。ボタンを押すだけじゃ。</p>
+        <div class="chips">
+          <button type="button" class="chip" id="gacha-btn">🎰 曲ガチャを回す</button>
+          <button type="button" class="chip" id="sandwich-btn">sudo make me a sandwich</button>
+          <button type="button" class="chip" id="top-btn">↑ top</button>
+        </div>
+        <div id="gacha-out" role="status" aria-live="polite">
+          <span class="dim">まだ回してない。SSRが出たら今日はええ日じゃ。</span>
+        </div>
+      </section>
+
+      <footer class="reveal">
+        <p class="cmd" style="margin-bottom:4px"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">exit</span></p>
+        <p style="margin:0">見てくれてありがとう。bot制作の相談はココナラかDiscordでどうぞ。<br>
+        <span class="dim">© ayasonn — built as a single HTML file. no tracking, no cookies.</span></p>
+      </footer>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.add("js");
+
+  /* --- typing animation for the boot command (decorative only) --- */
+  var bootEl = document.querySelector("[data-type]");
+  if (bootEl) {
+    var text = bootEl.getAttribute("data-type") || "";
+    if (reduced) {
+      bootEl.textContent = text;
+    } else {
+      var i = 0;
+      (function type(){
+        bootEl.textContent = text.slice(0, i);
+        if (i++ <= text.length) setTimeout(type, 55);
+      })();
+    }
+  }
+
+  /* --- reveal sections as they scroll into view --- */
+  var sections = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    sections.forEach(function(s){ s.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    sections.forEach(function(s){ io.observe(s); });
+    /* safety: never gate content behind animation */
+    setTimeout(function(){ sections.forEach(function(s){ s.classList.add("in"); }); }, 4000);
+  }
+
+  /* --- Yonezu song gacha (titles only, no lyrics) --- */
+  var songs = [
+    { t:"Lemon", r:"SSR" }, { t:"IRIS OUT", r:"SSR" },
+    { t:"春が灯り", r:"SR" }, { t:"さよーならまたいつか！", r:"SR" },
+    { t:"KICK BACK", r:"SR" }, { t:"地球儀", r:"R" },
+    { t:"Pale Blue", r:"R" }, { t:"感電", r:"R" },
+    { t:"馬と鹿", r:"R" }, { t:"Flamingo", r:"N" },
+    { t:"TEENAGE RIOT", r:"N" }, { t:"orion", r:"N" },
+    { t:"打上花火", r:"R" }, { t:"LOSER", r:"N" },
+    { t:"アイネクライネ", r:"N" }, { t:"パプリカ", r:"N" },
+    { t:"砂の惑星", r:"R" }, { t:"クランベリーとパンケーキ", r:"SR" }
+  ];
+  var weights = { N: 50, R: 30, SR: 15, SSR: 5 };
+  var collected = {};
+  var out = document.getElementById("gacha-out");
+  var btn = document.getElementById("gacha-btn");
+
+  function pick(){
+    var pool = [];
+    songs.forEach(function(s){
+      var w = weights[s.r] || 10;
+      for (var k = 0; k < w; k++) pool.push(s);
+    });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function rarityClass(r){ return "rarity r-" + r.toLowerCase(); }
+
+  if (btn && out) {
+    btn.addEventListener("click", function(){
+      var s = pick();
+      var isNew = !collected[s.t];
+      collected[s.t] = true;
+      var count = Object.keys(collected).length;
+      out.innerHTML =
+        '<span class="' + rarityClass(s.r) + '">[' + s.r + ']</span> ' +
+        '<span class="song">「' + s.t + '」</span>' +
+        (isNew ? ' <span class="green">NEW!</span>' : '') +
+        '<br><span class="dim">コレクション ' + count + ' / ' + songs.length +
+        ' 曲。今日はこれを聴いてみてな。</span>';
+    });
+  }
+
+  /* --- easter egg --- */
+  var sandwich = document.getElementById("sandwich-btn");
+  if (sandwich && out) {
+    sandwich.addEventListener("click", function(){
+      out.innerHTML = '<span class="amber">okay.</span> <span class="dim">🥪 サンドイッチを作ったで。sudoの力は偉大じゃ。</span>';
+    });
+  }
+
+  var topBtn = document.getElementById("top-btn");
+  if (topBtn) {
+    topBtn.addEventListener("click", function(){
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    });
+  }
+})();
+</script>
+</body>
+</html>
