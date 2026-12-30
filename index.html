@@ -160,6 +160,8 @@
   .invite-url{margin-top:10px;font-size:.88em;word-break:break-all}
   @media (prefers-reduced-motion: reduce){a.invite{transition:none}
     a.invite:hover{transform:none}}
+  /* === visitor counter === */
+  .visitor-note{margin-top:10px;font-size:.9em}
 </style>
 </head>
 <body>
@@ -237,8 +239,8 @@
           </article>
           <article class="card">
             <h3>このページ</h3>
-            <p>ターミナル風プロフィール。単一HTMLファイルで、外部リソースなしで動いています。</p>
-            <p class="meta">single-file HTML / no CDN</p>
+            <p>ターミナル風プロフィール。単一HTMLファイルで動いていて、訪問者カウンターだけ外部の無料APIを使っています。</p>
+            <p class="meta">single-file HTML / visitor counter</p>
           </article>
         </div>
       </section>
@@ -288,10 +290,19 @@
         </div>
       </section>
 
+      <section class="reveal" aria-labelledby="h-visitors">
+        <h2 class="cmd" id="h-visitors"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">cat visitors.txt</span></h2>
+        <div class="stats" role="status" aria-live="polite">
+          <div class="stat"><b id="visitor-today">---</b><span>今日の訪問者</span></div>
+          <div class="stat"><b id="visitor-total">---</b><span>累計訪問者</span></div>
+        </div>
+        <p class="out dim visitor-note">2026年12月31日から集計しています。今日は日本時間で切り替わり、同じブラウザからの再訪問は通常重複して数えません。</p>
+      </section>
+
       <footer class="reveal">
         <p class="cmd" style="margin-bottom:4px"><span class="prompt">ayasonn@devs</span>:<span class="path">~</span>$ <span class="typed">exit</span></p>
         <p style="margin:0">見てくれてありがとう。bot制作の相談はココナラかDiscordでどうぞ。<br>
-        <span class="dim">© ayasonn — built as a single HTML file. no tracking, no cookies.</span></p>
+        <span class="dim">© ayasonn — built as a single HTML file. visitor counter only, no cookies.</span></p>
       </footer>
 
     </div>
@@ -382,6 +393,95 @@
     sandwich.addEventListener("click", function(){
       out.innerHTML = '<span class="amber">okay.</span> <span class="dim">🥪 サンドイッチを作りました。sudoの力は偉大です。</span>';
     });
+  }
+
+  /* --- visitor counter (today in Japan time + total) --- */
+  var visitorTodayEl = document.getElementById("visitor-today");
+  var visitorTotalEl = document.getElementById("visitor-total");
+  if (visitorTodayEl && visitorTotalEl) {
+    var counterNamespace = "ayasonn.devs.dev";
+    var todayInJapan;
+    try {
+      var dateParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      var dateValues = {};
+      dateParts.forEach(function(part) { dateValues[part.type] = part.value; });
+      todayInJapan = dateValues.year + "-" + dateValues.month + "-" + dateValues.day;
+    } catch (e) {
+      var now = new Date();
+      todayInJapan = now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+    }
+
+    var noCount = new URLSearchParams(window.location.search).has("nocount");
+    var isProduction = [
+      "ayasonn.devs.dev",
+      "ayatoooaaaaaaa.github.io"
+    ].indexOf(window.location.hostname) !== -1;
+
+    function storageGet(key) {
+      try { return window.localStorage.getItem(key); }
+      catch (e) { return null; }
+    }
+    function storageSet(key) {
+      try { window.localStorage.setItem(key, "1"); }
+      catch (e) { /* counting still works without storage */ }
+    }
+    function counterUrl(action, key) {
+      return "https://abacus.jasoncameron.dev/" + action + "/" +
+        encodeURIComponent(counterNamespace) + "/" + encodeURIComponent(key);
+    }
+    function fetchCounter(action, key) {
+      return fetch(counterUrl(action, key), {
+        cache: "no-store",
+        referrerPolicy: "no-referrer"
+      }).then(function(response) {
+        if (response.status === 404 && action === "get") {
+          return { value: 0, missing: true };
+        }
+        if (!response.ok) throw new Error("counter request failed");
+        return response.json();
+      });
+    }
+    function loadCounter(key, storageKey, element) {
+      var shouldCount = isProduction && !noCount && storageGet(storageKey) !== "1";
+      fetchCounter(shouldCount ? "hit" : "get", key)
+        .then(function(data) {
+          if (data && data.missing && isProduction && !noCount) {
+            return fetchCounter("hit", key).then(function(hitData) {
+              storageSet(storageKey);
+              return hitData;
+            });
+          }
+          if (shouldCount) storageSet(storageKey);
+          return data;
+        })
+        .then(function(data) {
+          var value = Number(data && data.value);
+          element.textContent = Number.isFinite(value)
+            ? value.toLocaleString("ja-JP") + "人"
+            : "---";
+        })
+        .catch(function() {
+          element.textContent = "取得できません";
+        });
+    }
+
+    loadCounter(
+      "visitors-" + todayInJapan,
+      "ayasonn-visitor-counted-" + todayInJapan,
+      visitorTodayEl
+    );
+    loadCounter(
+      "visitors-total-v1",
+      "ayasonn-visitor-counted-total-v1",
+      visitorTotalEl
+    );
   }
 
   var topBtn = document.getElementById("top-btn");
